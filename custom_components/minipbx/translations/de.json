@@ -1,0 +1,127 @@
+{
+  "title": "MiniPBX for Home Assistant",
+  "config": {
+    "step": {
+      "user": {
+        "title": "MiniPBX for Home Assistant",
+        "description": "Gib die HTTPS-Adresse der MiniPBX ein, etwa https://pbx-a.example.test. Lade bei einer lokalen CA ihr öffentliches Stammzertifikat als PEM oder DER hoch. Lade die Datei nach einer fehlgeschlagenen Prüfung erneut hoch.",
+        "data": {
+          "name": "Anlagenname",
+          "url": "HTTPS-Adresse",
+          "api_token": "Zugriffsschlüssel",
+          "ca_file": "Öffentliches Stammzertifikat (optional)"
+        }
+      },
+      "reconfigure": {
+        "title": "MiniPBX for Home Assistant",
+        "description": "Lass den Schlüssel leer, um ihn bei gleicher Adresse zu behalten. Du kannst das gespeicherte Stammzertifikat ersetzen oder entfernen, um die Standard-Vertrauensanker zu verwenden. Lade die Datei nach einer fehlgeschlagenen Prüfung erneut hoch.",
+        "data": {
+          "name": "Anlagenname",
+          "url": "HTTPS-Adresse",
+          "api_token": "Zugriffsschlüssel",
+          "ca_file": "Öffentliches Stammzertifikat (optional)",
+          "remove_ca": "Gespeichertes Stammzertifikat entfernen"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Zugriffsschlüssel erneuern",
+        "description": "Prüfe in MiniPBX die Freigabe für die Quell-IPv4-Adresse von Home Assistant und gib einen gültigen Zugriffsschlüssel ein.",
+        "data": {
+          "api_token": "Zugriffsschlüssel"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Gib einen Anlagennamen ein.",
+      "invalid_url": "Gib eine gültige HTTPS-Adresse mit optionalem Port ein. Pfad und Zugangsdaten gehören nicht zur Adresse.",
+      "invalid_token": "Gib einen gültigen Zugriffsschlüssel ein.",
+      "new_token_required": "Gib einen Zugriffsschlüssel für die neue HTTPS-Adresse ein.",
+      "invalid_ca": "Lade ein gültiges öffentliches Stammzertifikat als PEM oder DER hoch.",
+      "conflicting_ca": "Du kannst das gespeicherte Stammzertifikat entweder ersetzen oder entfernen.",
+      "invalid_auth": "MiniPBX hat den Zugriffsschlüssel oder die Quell-IPv4-Adresse von Home Assistant abgewiesen (HTTP 401).",
+      "service_unavailable": "MiniPBX kann den Anlagenstatus gerade nicht liefern (HTTP 503).",
+      "tls_error": "Die HTTPS-Prüfung ist fehlgeschlagen. Prüfe Hostnamen, Zertifikatskette, Gültigkeit und Stammzertifikat.",
+      "cannot_connect": "MiniPBX ist nicht erreichbar. Prüfe DNS, Routing, Firewall und HTTPS-Port.",
+      "invalid_response": "MiniPBX hat eine ungültige Statusantwort geliefert.",
+      "unexpected_status": "MiniPBX hat einen unerwarteten HTTP-Status geliefert."
+    },
+    "abort": {
+      "already_configured": "Diese HTTPS-Adresse ist bereits eingerichtet.",
+      "already_in_progress": "Diese HTTPS-Adresse wird bereits eingerichtet.",
+      "configuration_changed": "Die Einstellungen wurden in einem anderen Dialog geändert. Öffne diesen Dialog erneut."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": {
+        "name": "Verfügbarkeit"
+      }
+    },
+    "sensor": {
+      "active_calls": {
+        "name": "Aktive Anrufe"
+      },
+      "waiting_calls": {
+        "name": "Wartende Anrufe"
+      },
+      "extensions_registered": {
+        "name": "Registrierte Nebenstellen"
+      },
+      "extensions_total": {
+        "name": "Konfigurierte Nebenstellen"
+      },
+      "telekom_registered": {
+        "name": "Registrierte Telekom-Rufnummern"
+      },
+      "telekom_total": {
+        "name": "Konfigurierte Telekom-Rufnummern"
+      },
+      "extension": {
+        "name": "Nebenstelle {number}",
+        "state": {
+          "available": "Erreichbar",
+          "registered": "Registriert",
+          "offline": "Offline"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_name": {
+      "message": "Gib einen Anlagennamen ein."
+    },
+    "invalid_url": {
+      "message": "Gib eine gültige HTTPS-Adresse mit optionalem Port ein. Pfad und Zugangsdaten gehören nicht zur Adresse."
+    },
+    "invalid_token": {
+      "message": "Gib einen gültigen Zugriffsschlüssel ein."
+    },
+    "new_token_required": {
+      "message": "Gib einen Zugriffsschlüssel für die neue HTTPS-Adresse ein."
+    },
+    "invalid_ca": {
+      "message": "Lade ein gültiges öffentliches Stammzertifikat als PEM oder DER hoch."
+    },
+    "conflicting_ca": {
+      "message": "Du kannst das gespeicherte Stammzertifikat entweder ersetzen oder entfernen."
+    },
+    "invalid_auth": {
+      "message": "MiniPBX hat den Zugriffsschlüssel oder die Quell-IPv4-Adresse von Home Assistant abgewiesen (HTTP 401)."
+    },
+    "service_unavailable": {
+      "message": "MiniPBX kann den Anlagenstatus gerade nicht liefern (HTTP 503)."
+    },
+    "tls_error": {
+      "message": "Die HTTPS-Prüfung ist fehlgeschlagen. Prüfe Hostnamen, Zertifikatskette, Gültigkeit und Stammzertifikat."
+    },
+    "cannot_connect": {
+      "message": "MiniPBX ist nicht erreichbar. Prüfe DNS, Routing, Firewall und HTTPS-Port."
+    },
+    "invalid_response": {
+      "message": "MiniPBX hat eine ungültige Statusantwort geliefert."
+    },
+    "unexpected_status": {
+      "message": "MiniPBX hat einen unerwarteten HTTP-Status geliefert."
+    }
+  }
+}

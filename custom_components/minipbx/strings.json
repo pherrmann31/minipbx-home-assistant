@@ -1,0 +1,127 @@
+{
+  "title": "MiniPBX for Home Assistant",
+  "config": {
+    "step": {
+      "user": {
+        "title": "MiniPBX for Home Assistant",
+        "description": "Enter the HTTPS address of the MiniPBX, for example https://pbx-a.example.test. If it uses a private CA, upload its public root certificate (PEM or DER). Upload the certificate again after a failed validation.",
+        "data": {
+          "name": "Installation name",
+          "url": "HTTPS address",
+          "api_token": "Access key",
+          "ca_file": "Public root certificate (optional)"
+        }
+      },
+      "reconfigure": {
+        "title": "MiniPBX for Home Assistant",
+        "description": "Leave the key blank to retain it at the same address. Upload a root certificate to replace the saved one, or select removal to use the system trust store. Upload the certificate again after a failed validation.",
+        "data": {
+          "name": "Installation name",
+          "url": "HTTPS address",
+          "api_token": "Access key",
+          "ca_file": "Public root certificate (optional)",
+          "remove_ca": "Remove the saved root certificate"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Renew the access key",
+        "description": "Check that MiniPBX allows the source IPv4 address of Home Assistant and enter a valid access key.",
+        "data": {
+          "api_token": "Access key"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Enter an installation name.",
+      "invalid_url": "Enter a valid HTTPS address with an optional port and no path or credentials.",
+      "invalid_token": "Enter a valid access key.",
+      "new_token_required": "Enter an access key for the new HTTPS address.",
+      "invalid_ca": "Upload a valid public root certificate in PEM or DER format.",
+      "conflicting_ca": "Choose either to upload a root certificate or to remove the saved one.",
+      "invalid_auth": "MiniPBX rejected the access key or the Home Assistant source IPv4 address (HTTP 401).",
+      "service_unavailable": "MiniPBX cannot currently provide its status (HTTP 503).",
+      "tls_error": "HTTPS verification failed. Check the hostname, certificate chain, validity and trusted root.",
+      "cannot_connect": "Could not connect to MiniPBX. Check DNS, routing, firewall and the HTTPS port.",
+      "invalid_response": "MiniPBX returned an invalid status response.",
+      "unexpected_status": "MiniPBX returned an unexpected HTTP status."
+    },
+    "abort": {
+      "already_configured": "This HTTPS address is already configured.",
+      "already_in_progress": "This HTTPS address is already being configured.",
+      "configuration_changed": "The settings changed in another dialog. Open this dialog again."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": {
+        "name": "Availability"
+      }
+    },
+    "sensor": {
+      "active_calls": {
+        "name": "Active calls"
+      },
+      "waiting_calls": {
+        "name": "Waiting calls"
+      },
+      "extensions_registered": {
+        "name": "Registered extensions"
+      },
+      "extensions_total": {
+        "name": "Configured extensions"
+      },
+      "telekom_registered": {
+        "name": "Registered Telekom numbers"
+      },
+      "telekom_total": {
+        "name": "Configured Telekom numbers"
+      },
+      "extension": {
+        "name": "Extension {number}",
+        "state": {
+          "available": "Available",
+          "registered": "Registered",
+          "offline": "Offline"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_name": {
+      "message": "Enter an installation name."
+    },
+    "invalid_url": {
+      "message": "Enter a valid HTTPS address with an optional port and no path or credentials."
+    },
+    "invalid_token": {
+      "message": "Enter a valid access key."
+    },
+    "new_token_required": {
+      "message": "Enter an access key for the new HTTPS address."
+    },
+    "invalid_ca": {
+      "message": "Upload a valid public root certificate in PEM or DER format."
+    },
+    "conflicting_ca": {
+      "message": "Choose either to upload a root certificate or to remove the saved one."
+    },
+    "invalid_auth": {
+      "message": "MiniPBX rejected the access key or the Home Assistant source IPv4 address (HTTP 401)."
+    },
+    "service_unavailable": {
+      "message": "MiniPBX cannot currently provide its status (HTTP 503)."
+    },
+    "tls_error": {
+      "message": "HTTPS verification failed. Check the hostname, certificate chain, validity and trusted root."
+    },
+    "cannot_connect": {
+      "message": "Could not connect to MiniPBX. Check DNS, routing, firewall and the HTTPS port."
+    },
+    "invalid_response": {
+      "message": "MiniPBX returned an invalid status response."
+    },
+    "unexpected_status": {
+      "message": "MiniPBX returned an unexpected HTTP status."
+    }
+  }
+}
