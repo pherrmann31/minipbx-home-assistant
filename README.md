@@ -4,13 +4,18 @@ MiniPBX for Home Assistant zeigt den Status lokaler MiniPBX-Telefonanlagen an. D
 
 Domain `minipbx` · Mindestversion Home Assistant `2026.10.4`
 
+## Mit HACS installieren
+
+1. Öffne in Home Assistant **HACS → ⋮ → Benutzerdefinierte Repositories**.
+2. Füge `https://github.com/pherrmann31/minipbx-home-assistant` mit der Kategorie **Integration** hinzu.
+3. Öffne **MiniPBX for Home Assistant**, wähle **Herunterladen** und starte Home Assistant neu.
+4. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle **MiniPBX for Home Assistant**. Fahre mit der Anleitung zur Einrichtung weiter unten fort.
+
 ## Lokal installieren
 
 1. Kopiere den Ordner `custom_components/minipbx/` aus dem Archiv in das Home-Assistant-Konfigurationsverzeichnis, sodass `<config>/custom_components/minipbx/manifest.json` existiert.
 2. Starte Home Assistant neu. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle **MiniPBX for Home Assistant**.
 3. Richte eine Anlage nach der folgenden Anleitung ein. Die Integration benötigt weder einen YAML-Eintrag noch ein Hilfsskript in Home Assistant.
-
-Die Installation über HACS ist nach Veröffentlichung unter [Release-Anleitung](RELEASE.md) beschrieben.
 
 ## Eine oder mehrere Anlagen einrichten
 

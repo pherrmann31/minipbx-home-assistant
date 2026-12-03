@@ -1,44 +1,26 @@
-# Erster Release auf GitHub und Installation über HACS
+# Releases für MiniPBX for Home Assistant
 
-## Vor Veröffentlichung
+Das erste Release trägt die Versionsnummer `0.1.0` und den Git-Tag `v0.1.0`. Die Anleitung zur Installation steht im [README](README.md).
 
-Die lokale Lieferung enthält `main`, den Tag `v0.1.0` und ein Quellarchiv. Für HACS braucht das Projekt ein öffentlich lesbares GitHub-Repository. Bis zur Freigabe kannst du den Ordner `custom_components/minipbx/` wie im [README](README.md) manuell installieren. [HACS und private Repositories](https://www.hacs.xyz/docs/faq/private_repositories/)
+## Eine neue Version vorbereiten
 
-1. Ersetze in `custom_components/minipbx/manifest.json` `EXAMPLE-OWNER` in `documentation` und `issue_tracker` durch den tatsächlichen GitHub-Owner. Trage unter `codeowners` die GitHub-Handles der zuständigen Personen ein, sobald sie feststehen. Prüfe, dass die Versionsnummer im Manifest zur geplanten Veröffentlichung passt.
-2. Führe die Tests und Formatprüfungen aus dem README aus. Prüfe die Änderungen vor dem Commit. Halte die Konfiguration der realen Anlagen außerhalb des Repositorys.
-3. Committe die Veröffentlichungsdaten. Wenn der mitgelieferte Tag noch ausschließlich lokal existiert, setze ihn auf den geprüften Release-Commit.
+1. Aktualisiere die Versionsnummer in `custom_components/minipbx/manifest.json`. Aktualisiere die Mindestversion in `hacs.json`, wenn sich die Home-Assistant-Anforderung geändert hat.
+2. Führe die Tests und Formatprüfungen aus dem README aus. Prüfe den Inhalt des Repositorys vor der Veröffentlichung. Verwende ausschließlich fiktive Anlagenadressen und Zugriffsschlüssel in Tests und Beispielen.
+3. Committe den geprüften Stand und erstelle auf diesem Commit den zur Manifestversion passenden Tag. Für eine spätere Version könnten die Befehle so aussehen.
 
 ```sh
 git status --short
 git diff --check
-git add custom_components/minipbx/manifest.json
-git commit -m "Set repository metadata for the first release"
-git tag -fa v0.1.0 -m "MiniPBX for Home Assistant 0.1.0"
-git show --no-patch v0.1.0
+git tag -a v0.2.0 -m "MiniPBX for Home Assistant 0.2.0"
+git push origin main
+git push origin v0.2.0
 ```
 
-## Nach ausdrücklicher Freigabe
+## Ein Release veröffentlichen
 
-1. Erstelle auf GitHub ein leeres öffentliches Repository `minipbx-home-assistant`. Gib ihm eine Kurzbeschreibung wie „Lokale MiniPBX-Statusintegration für Home Assistant“ und die Themen `home-assistant`, `hacs` und `minipbx`. Aktiviere Issues. Verwende `main` als Standardbranch.
-2. Ergänze die freigegebene GitHub-Adresse und übertrage Branch und Tag. `EXAMPLE-OWNER` steht hier für den tatsächlichen GitHub-Owner.
+1. Öffne im GitHub-Repository **Releases → Draft a new release**.
+2. Wähle den vorhandenen Tag und verwende die zugehörige Versionsnummer im Titel. Beschreibe die Änderungen und die erforderliche Home-Assistant-Version.
+3. Wähle **Publish release**. HACS lädt die Integration aus dem Inhalt des Tags. GitHub erzeugt die Quellarchive automatisch.
+4. Prüfe in HACS, ob die neue Version im benutzerdefinierten Repository angezeigt wird und sich herunterladen lässt. Prüfe nach dem Neustart von Home Assistant die bestehende Konfiguration und die Entitäten.
 
-```sh
-git remote add origin https://github.com/EXAMPLE-OWNER/minipbx-home-assistant.git
-git push -u origin main
-git push origin v0.1.0
-```
-
-3. Öffne auf GitHub **Releases → Draft a new release**, wähle den vorhandenen Tag `v0.1.0`, setze den Titel **MiniPBX for Home Assistant 0.1.0** und veröffentliche ihn als regulären Release. HACS kann die Dateien aus dem Tag laden. Die Version ist als normales Integrations-Repository eingerichtet und benötigt kein separat angehängtes Installations-ZIP.
-
-Vorschlag für die Release-Notizen
-
-> Erste Version der lokalen MiniPBX-Integration. Sie zeigt Anlagenverfügbarkeit, Anrufzähler, Nebenstellenstatus und Telekom-Registrierungen an. Unterstützt mehrere Anlagen, verifizierte HTTPS-Verbindungen mit optionaler lokaler CA und das Ändern der Zugangsdaten in Home Assistant. Erfordert Home Assistant 2026.10.4 oder neuer.
-
-## Über HACS installieren und abnehmen
-
-1. Öffne **HACS → ⋮ → Benutzerdefinierte Repositories**. Füge die GitHub-Adresse des Repositorys hinzu und wähle als Kategorie **Integration**.
-2. Öffne **MiniPBX for Home Assistant**, wähle **Herunterladen** und bei Bedarf die Version `v0.1.0`. Starte Home Assistant neu.
-3. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und richte die beiden Anlagen separat ein. Bei einer vorausgehenden manuellen Installation verwende denselben Integrationsordner und prüfe die bestehenden Einträge nach dem Neustart.
-4. Prüfe Download, Logo, Version, Entitäten, Datei-Upload und Schlüsselwechsel in der Zielinstallation. Die Anbindung der realen Anlagen ist in der separat gelieferten Zuordnung beschrieben.
-
-[HACS-Repositoryanforderungen](https://www.hacs.xyz/docs/publish/start/) · [Integrationsanforderungen](https://www.hacs.xyz/docs/publish/integration/) · [Benutzerdefinierte Repositories](https://www.hacs.xyz/docs/faq/custom_repositories/)
+[GitHub-Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) · [HACS-Integrationen](https://www.hacs.xyz/docs/publish/integration/) · [Benutzerdefinierte HACS-Repositories](https://www.hacs.xyz/docs/faq/custom_repositories/)
