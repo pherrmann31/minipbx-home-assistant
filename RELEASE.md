@@ -1,19 +1,19 @@
 # Releases für MiniPBX for Home Assistant
 
-Das erste Release trägt die Versionsnummer `0.1.0` und den Git-Tag `v0.1.0`. Die Anleitung zur Installation steht im [README](README.md).
+Die Integrationsversion `0.2.0` nutzt die Detail- und Anruf-API von MiniPBX `v0.1.2`. Die Anleitung zur Installation und Aktualisierung steht im [README](README.md).
 
 ## Eine neue Version vorbereiten
 
 1. Aktualisiere die Versionsnummer in `custom_components/minipbx/manifest.json`. Aktualisiere die Mindestversion in `hacs.json`, wenn sich die Home-Assistant-Anforderung geändert hat.
 2. Führe die Tests und Formatprüfungen aus dem README aus. Prüfe den Inhalt des Repositorys vor der Veröffentlichung. Verwende ausschließlich fiktive Anlagenadressen und Zugriffsschlüssel in Tests und Beispielen.
-3. Committe den geprüften Stand und erstelle auf diesem Commit den zur Manifestversion passenden Tag. Für eine spätere Version könnten die Befehle so aussehen.
+3. Committe den geprüften Stand und erstelle auf diesem Commit den zur Manifestversion passenden Tag. Hier ist ein Beispiel für eine spätere Version.
 
 ```sh
 git status --short
 git diff --check
-git tag -a v0.2.0 -m "MiniPBX for Home Assistant 0.2.0"
+git tag -a v0.2.1 -m "MiniPBX for Home Assistant 0.2.1"
 git push origin main
-git push origin v0.2.0
+git push origin v0.2.1
 ```
 
 ## Ein Release veröffentlichen

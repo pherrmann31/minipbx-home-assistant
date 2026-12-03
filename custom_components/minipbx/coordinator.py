@@ -10,7 +10,13 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import MiniPbxClient, MiniPbxError, MiniPbxStatus, create_tls_context
+from .api import (
+    CallResult,
+    MiniPbxClient,
+    MiniPbxError,
+    MiniPbxStatus,
+    create_tls_context,
+)
 from .const import CONF_CA, DOMAIN, UPDATE_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
@@ -65,6 +71,10 @@ class MiniPbxCoordinator(DataUpdateCoordinator[MiniPbxStatus]):
                 translation_domain=DOMAIN, translation_key=str(err)
             ) from None
         return cls(hass, entry, client)
+
+    async def async_start_call(self, token: str, target: str) -> CallResult:
+        """Use this installation's verified connection for a single call request."""
+        return await self._client.async_start_call(token, target)
 
     async def _async_update_data(self) -> MiniPbxStatus:
         try:

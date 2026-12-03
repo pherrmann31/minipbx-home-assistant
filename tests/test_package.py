@@ -3,7 +3,15 @@
 import json
 from pathlib import Path
 
-from custom_components.minipbx.const import COUNT_FIELDS, DOMAIN, EXTENSION_STATES
+import yaml
+
+from custom_components.minipbx.api import CALL_ERRORS
+from custom_components.minipbx.const import (
+    COUNT_FIELDS,
+    DETAIL_COUNT_FIELDS,
+    DOMAIN,
+    EXTENSION_STATES,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 INTEGRATION = ROOT / "custom_components" / DOMAIN
@@ -49,8 +57,32 @@ def test_translation_coverage():
             "reauth_confirm",
         }
         assert language["config"]["error"].keys() == en["config"]["error"].keys()
-        assert language["exceptions"].keys() == language["config"]["error"].keys()
+        assert language["exceptions"].keys() >= language["config"]["error"].keys()
+        assert language["exceptions"].keys() >= set(CALL_ERRORS.values()) | {
+            "call_entry_unavailable",
+            "call_key_missing",
+            "call_uncertain",
+        }
         sensors = language["entity"]["sensor"]
-        assert sensors.keys() == {*COUNT_FIELDS, "extension"}
+        assert sensors.keys() == {
+            *COUNT_FIELDS,
+            *DETAIL_COUNT_FIELDS,
+            "extension",
+            "queue_waiting_calls",
+        }
         assert sensors["extension"]["state"].keys() == set(EXTENSION_STATES)
         assert "{number}" in sensors["extension"]["name"]
+        service = language["services"]["start_call"]
+        assert service["fields"].keys() == {"config_entry", "target_extension"}
+
+    fields = yaml.safe_load(
+        (INTEGRATION / "services.yaml").read_text(encoding="utf-8")
+    )["start_call"]["fields"]
+    assert fields["config_entry"]["selector"] == {
+        "config_entry": {"integration": DOMAIN}
+    }
+    assert fields["target_extension"]["selector"]["entity"]["filter"] == {
+        "domain": "sensor",
+        "integration": DOMAIN,
+        "device_class": "enum",
+    }

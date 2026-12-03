@@ -4,30 +4,33 @@
     "step": {
       "user": {
         "title": "MiniPBX for Home Assistant",
-        "description": "Gib die HTTPS-Adresse der MiniPBX ein, etwa https://pbx-a.example.test. Lade bei einer lokalen CA ihr öffentliches Stammzertifikat als PEM oder DER hoch. Lade die Datei nach einer fehlgeschlagenen Prüfung erneut hoch.",
+        "description": "Gib die HTTPS-Adresse der MiniPBX ein, etwa https://pbx-a.example.test. Lade bei einer lokalen CA ihr öffentliches Stammzertifikat als PEM oder DER hoch. Lade die Datei nach einer fehlgeschlagenen Prüfung erneut hoch. Optional kannst du einen separaten Anrufschlüssel eintragen. Home Assistant prüft beim Speichern den Leseschlüssel.",
         "data": {
           "name": "Anlagenname",
           "url": "HTTPS-Adresse",
-          "api_token": "Zugriffsschlüssel",
-          "ca_file": "Öffentliches Stammzertifikat (optional)"
+          "api_token": "Leseschlüssel",
+          "ca_file": "Öffentliches Stammzertifikat (optional)",
+          "call_token": "Anrufschlüssel (optional)"
         }
       },
       "reconfigure": {
         "title": "MiniPBX for Home Assistant",
-        "description": "Lass den Schlüssel leer, um ihn bei gleicher Adresse zu behalten. Du kannst das gespeicherte Stammzertifikat ersetzen oder entfernen, um die Standard-Vertrauensanker zu verwenden. Lade die Datei nach einer fehlgeschlagenen Prüfung erneut hoch.",
+        "description": "Lass den Schlüssel leer, um ihn bei gleicher Adresse zu behalten. Du kannst das gespeicherte Stammzertifikat ersetzen oder entfernen, um die Standard-Vertrauensanker zu verwenden. Lade die Datei nach einer fehlgeschlagenen Prüfung erneut hoch. Lass den Anrufschlüssel leer, um ihn bei gleicher Adresse zu behalten. Für eine andere Adresse gib den zugehörigen Anrufschlüssel neu ein. Du kannst einen gespeicherten Anrufschlüssel hier entfernen.",
         "data": {
           "name": "Anlagenname",
           "url": "HTTPS-Adresse",
-          "api_token": "Zugriffsschlüssel",
+          "api_token": "Leseschlüssel",
           "ca_file": "Öffentliches Stammzertifikat (optional)",
-          "remove_ca": "Gespeichertes Stammzertifikat entfernen"
+          "remove_ca": "Gespeichertes Stammzertifikat entfernen",
+          "call_token": "Anrufschlüssel (optional)",
+          "remove_call_token": "Gespeicherten Anrufschlüssel entfernen"
         }
       },
       "reauth_confirm": {
         "title": "Zugriffsschlüssel erneuern",
         "description": "Prüfe in MiniPBX die Freigabe für die Quell-IPv4-Adresse von Home Assistant und gib einen gültigen Zugriffsschlüssel ein.",
         "data": {
-          "api_token": "Zugriffsschlüssel"
+          "api_token": "Leseschlüssel"
         }
       }
     },
@@ -43,7 +46,10 @@
       "tls_error": "Die HTTPS-Prüfung ist fehlgeschlagen. Prüfe Hostnamen, Zertifikatskette, Gültigkeit und Stammzertifikat.",
       "cannot_connect": "MiniPBX ist nicht erreichbar. Prüfe DNS, Routing, Firewall und HTTPS-Port.",
       "invalid_response": "MiniPBX hat eine ungültige Statusantwort geliefert.",
-      "unexpected_status": "MiniPBX hat einen unerwarteten HTTP-Status geliefert."
+      "unexpected_status": "MiniPBX hat einen unerwarteten HTTP-Status geliefert.",
+      "conflicting_call_token": "Wähle entweder einen neuen Anrufschlüssel oder das Entfernen des gespeicherten Schlüssels.",
+      "invalid_call_token": "Gib einen gültigen separaten Anrufschlüssel ein.",
+      "same_call_token": "Verwende den separaten Anrufschlüssel aus MiniPBX."
     },
     "abort": {
       "already_configured": "Diese HTTPS-Adresse ist bereits eingerichtet.",
@@ -82,6 +88,28 @@
           "available": "Erreichbar",
           "registered": "Registriert",
           "offline": "Offline"
+        },
+        "state_attributes": {
+          "extension_name": {
+            "name": "Anzeigename"
+          },
+          "active_channels": {
+            "name": "Aktive SIP-Kanäle"
+          }
+        }
+      },
+      "active_channels": {
+        "name": "Aktive SIP-Kanäle"
+      },
+      "calls_processed_since_start": {
+        "name": "Verarbeitete Anrufe seit Asterisk-Start"
+      },
+      "queue_waiting_calls": {
+        "name": "Wartende Anrufe ({queue_id})",
+        "state_attributes": {
+          "queue_name": {
+            "name": "Name der Warteschlange"
+          }
         }
       }
     }
@@ -122,6 +150,61 @@
     },
     "unexpected_status": {
       "message": "MiniPBX hat einen unerwarteten HTTP-Status geliefert."
+    },
+    "conflicting_call_token": {
+      "message": "Wähle entweder einen neuen Anrufschlüssel oder das Entfernen des gespeicherten Schlüssels."
+    },
+    "invalid_call_token": {
+      "message": "Gib einen gültigen separaten Anrufschlüssel ein."
+    },
+    "same_call_token": {
+      "message": "Verwende den separaten Anrufschlüssel aus MiniPBX."
+    },
+    "call_entry_unavailable": {
+      "message": "Wähle eine geladene MiniPBX-Anlage."
+    },
+    "call_key_missing": {
+      "message": "Hinterlege für diese Anlage unter Neu konfigurieren einen Anrufschlüssel."
+    },
+    "call_invalid_auth": {
+      "message": "MiniPBX hat den Anrufschlüssel oder die Quell-IPv4-Adresse von Home Assistant abgewiesen (HTTP 401)."
+    },
+    "call_rejected": {
+      "message": "MiniPBX hat den Anrufstart abgelehnt (HTTP 403). Prüfe, ob ein vorgeschalteter Server den benötigten X-MiniPBX-Header durchlässt."
+    },
+    "call_unsupported": {
+      "message": "Der Anruf-Endpunkt ist unter dieser HTTPS-Adresse nicht verfügbar (HTTP 404). Prüfe MiniPBX-Version und Adresse."
+    },
+    "call_extension_unavailable": {
+      "message": "Start- oder Zielnebenstelle ist besetzt oder nicht angemeldet (HTTP 409). Prüfe beide Telefone in MiniPBX."
+    },
+    "call_invalid_target": {
+      "message": "Gib die Nummer einer anderen, eingerichteten internen Nebenstelle ein."
+    },
+    "call_rate_limited": {
+      "message": "MiniPBX sperrt weitere Anrufstarts für 30 Sekunden. Warte vor dem nächsten Anruf."
+    },
+    "call_service_unavailable": {
+      "message": "MiniPBX oder der Asterisk-Status ist gerade nicht verfügbar (HTTP 503)."
+    },
+    "call_uncertain": {
+      "message": "Die Übergabe an Asterisk ist unklar. Home Assistant wiederholt den Anrufstart nicht. Prüfe das Starttelefon, bevor du es erneut versuchst."
+    }
+  },
+  "services": {
+    "start_call": {
+      "name": "Internen Anruf starten",
+      "description": "Lässt zuerst die in MiniPBX freigegebene Startnebenstelle klingeln. Nach dem Abheben wählt MiniPBX das interne Ziel.",
+      "fields": {
+        "config_entry": {
+          "name": "MiniPBX-Anlage",
+          "description": "Wähle den Integrationseintrag der Anlage mit deinem Anrufschlüssel."
+        },
+        "target_extension": {
+          "name": "Zielnebenstelle",
+          "description": "Wähle die Nebenstellen-Entität der ausgewählten Anlage. In YAML kannst du auch eine interne Nummer als Text übergeben."
+        }
+      }
     }
   }
 }

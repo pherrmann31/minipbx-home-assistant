@@ -6,8 +6,15 @@ from homeassistant.helpers import device_registry as dr
 
 from .const import DOMAIN
 from .coordinator import MiniPbxConfigEntry, MiniPbxCoordinator
+from .services import async_register_actions
 
 PLATFORMS = (Platform.BINARY_SENSOR, Platform.SENSOR)
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Register actions once, independently of config entry load state."""
+    async_register_actions(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: MiniPbxConfigEntry) -> bool:

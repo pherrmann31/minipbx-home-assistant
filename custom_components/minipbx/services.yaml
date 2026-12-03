@@ -1,0 +1,16 @@
+start_call:
+  fields:
+    config_entry:
+      required: true
+      selector:
+        config_entry:
+          integration: minipbx
+    target_extension:
+      required: true
+      example: sensor.example_pbx_extension_21
+      selector:
+        entity:
+          filter:
+            domain: sensor
+            integration: minipbx
+            device_class: enum

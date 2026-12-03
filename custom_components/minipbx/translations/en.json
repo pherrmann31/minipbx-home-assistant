@@ -4,30 +4,33 @@
     "step": {
       "user": {
         "title": "MiniPBX for Home Assistant",
-        "description": "Enter the HTTPS address of the MiniPBX, for example https://pbx-a.example.test. If it uses a private CA, upload its public root certificate (PEM or DER). Upload the certificate again after a failed validation.",
+        "description": "Enter the HTTPS address of the MiniPBX, for example https://pbx-a.example.test. If it uses a private CA, upload its public root certificate (PEM or DER). Upload the certificate again after a failed validation. You can enter a separate optional call key. Home Assistant validates the read key when saving.",
         "data": {
           "name": "Installation name",
           "url": "HTTPS address",
-          "api_token": "Access key",
-          "ca_file": "Public root certificate (optional)"
+          "api_token": "Read key",
+          "ca_file": "Public root certificate (optional)",
+          "call_token": "Call key (optional)"
         }
       },
       "reconfigure": {
         "title": "MiniPBX for Home Assistant",
-        "description": "Leave the key blank to retain it at the same address. Upload a root certificate to replace the saved one, or select removal to use the system trust store. Upload the certificate again after a failed validation.",
+        "description": "Leave the key blank to retain it at the same address. Upload a root certificate to replace the saved one, or select removal to use the system trust store. Upload the certificate again after a failed validation. Leave the call key blank to retain it at the same address. Enter a new call key for a different address. You can also remove the saved call key here.",
         "data": {
           "name": "Installation name",
           "url": "HTTPS address",
-          "api_token": "Access key",
+          "api_token": "Read key",
           "ca_file": "Public root certificate (optional)",
-          "remove_ca": "Remove the saved root certificate"
+          "remove_ca": "Remove the saved root certificate",
+          "call_token": "Call key (optional)",
+          "remove_call_token": "Remove the saved call key"
         }
       },
       "reauth_confirm": {
         "title": "Renew the access key",
         "description": "Check that MiniPBX allows the source IPv4 address of Home Assistant and enter a valid access key.",
         "data": {
-          "api_token": "Access key"
+          "api_token": "Read key"
         }
       }
     },
@@ -43,7 +46,10 @@
       "tls_error": "HTTPS verification failed. Check the hostname, certificate chain, validity and trusted root.",
       "cannot_connect": "Could not connect to MiniPBX. Check DNS, routing, firewall and the HTTPS port.",
       "invalid_response": "MiniPBX returned an invalid status response.",
-      "unexpected_status": "MiniPBX returned an unexpected HTTP status."
+      "unexpected_status": "MiniPBX returned an unexpected HTTP status.",
+      "conflicting_call_token": "Choose either to enter a new call key or remove the saved key.",
+      "invalid_call_token": "Enter a valid separate call key.",
+      "same_call_token": "Use the separate call key issued by MiniPBX."
     },
     "abort": {
       "already_configured": "This HTTPS address is already configured.",
@@ -82,6 +88,28 @@
           "available": "Available",
           "registered": "Registered",
           "offline": "Offline"
+        },
+        "state_attributes": {
+          "extension_name": {
+            "name": "Display name"
+          },
+          "active_channels": {
+            "name": "Active SIP channels"
+          }
+        }
+      },
+      "active_channels": {
+        "name": "Active SIP channels"
+      },
+      "calls_processed_since_start": {
+        "name": "Calls processed since Asterisk start"
+      },
+      "queue_waiting_calls": {
+        "name": "Waiting calls ({queue_id})",
+        "state_attributes": {
+          "queue_name": {
+            "name": "Queue name"
+          }
         }
       }
     }
@@ -122,6 +150,61 @@
     },
     "unexpected_status": {
       "message": "MiniPBX returned an unexpected HTTP status."
+    },
+    "conflicting_call_token": {
+      "message": "Choose either to enter a new call key or remove the saved key."
+    },
+    "invalid_call_token": {
+      "message": "Enter a valid separate call key."
+    },
+    "same_call_token": {
+      "message": "Use the separate call key issued by MiniPBX."
+    },
+    "call_entry_unavailable": {
+      "message": "Choose a loaded MiniPBX installation."
+    },
+    "call_key_missing": {
+      "message": "Add a call key for this installation under Reconfigure."
+    },
+    "call_invalid_auth": {
+      "message": "MiniPBX rejected the call key or the Home Assistant source IPv4 address (HTTP 401)."
+    },
+    "call_rejected": {
+      "message": "MiniPBX rejected the call request (HTTP 403). Check whether a proxy forwards the required X-MiniPBX header."
+    },
+    "call_unsupported": {
+      "message": "The call endpoint is unavailable at this HTTPS address (HTTP 404). Check the MiniPBX version and address."
+    },
+    "call_extension_unavailable": {
+      "message": "The source or target extension is busy or unregistered (HTTP 409). Check both phones in MiniPBX."
+    },
+    "call_invalid_target": {
+      "message": "Enter a different configured internal extension number."
+    },
+    "call_rate_limited": {
+      "message": "MiniPBX limits new call requests to one every 30 seconds. Wait before placing another call."
+    },
+    "call_service_unavailable": {
+      "message": "MiniPBX or the Asterisk status is currently unavailable (HTTP 503)."
+    },
+    "call_uncertain": {
+      "message": "Delivery to Asterisk could not be confirmed. Home Assistant will not retry the request. Check the source phone before trying again."
+    }
+  },
+  "services": {
+    "start_call": {
+      "name": "Start internal call",
+      "description": "Ring the authorized MiniPBX source extension first, then dial the internal target after it picks up.",
+      "fields": {
+        "config_entry": {
+          "name": "MiniPBX installation",
+          "description": "Choose the integration entry that has your call key."
+        },
+        "target_extension": {
+          "name": "Target extension",
+          "description": "Select an extension entity from the chosen installation. In YAML, you can also pass an internal number as text."
+        }
+      }
     }
   }
 }

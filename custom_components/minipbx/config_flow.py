@@ -12,11 +12,12 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from .api import MAX_CA_BYTES, MiniPbxError, normalize_ca, normalize_origin
-from .const import CONF_CA, DOMAIN
+from .const import CONF_CA, CONF_CALL_TOKEN, DOMAIN
 from .coordinator import async_create_client
 
 CA_FILE = "ca_file"
 REMOVE_CA = "remove_ca"
+REMOVE_CALL_TOKEN = "remove_call_token"
 
 _TEXT = selector.TextSelector()
 _PASSWORD = selector.TextSelector(
@@ -83,6 +84,20 @@ class MiniPbxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if not new_token and entry and origin != existing[CONF_URL]:
                     raise MiniPbxError("new_token_required")
                 token = get_token(new_token or existing.get(CONF_API_TOKEN, ""))
+                new_call_token = user_input.get(CONF_CALL_TOKEN, "").strip()
+                remove_call_token = user_input.get(REMOVE_CALL_TOKEN, False)
+                if new_call_token and remove_call_token:
+                    raise MiniPbxError("conflicting_call_token")
+                call_token = None
+                if new_call_token:
+                    try:
+                        call_token = get_token(new_call_token)
+                    except MiniPbxError:
+                        raise MiniPbxError("invalid_call_token") from None
+                elif not remove_call_token and origin == existing.get(CONF_URL):
+                    call_token = existing.get(CONF_CALL_TOKEN)
+                if call_token == token:
+                    raise MiniPbxError("same_call_token")
                 ca_pem = existing.get(CONF_CA)
                 file_id = user_input.get(CA_FILE)
                 remove_ca = user_input.get(REMOVE_CA, False)
@@ -102,6 +117,8 @@ class MiniPbxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 data = {CONF_NAME: name, CONF_URL: origin, CONF_API_TOKEN: token}
                 if ca_pem is not None:
                     data[CONF_CA] = ca_pem
+                if call_token is not None:
+                    data[CONF_CALL_TOKEN] = call_token
                 if entry:
                     if existing is not entry.data:
                         return self.async_abort(reason="configuration_changed")
@@ -116,10 +133,14 @@ class MiniPbxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Required(CONF_NAME, description={"suggested_value": name}): _TEXT,
             vol.Required(CONF_URL, description={"suggested_value": address}): _TEXT,
             (vol.Optional if entry else vol.Required)(CONF_API_TOKEN): _PASSWORD,
+            vol.Optional(CONF_CALL_TOKEN): _PASSWORD,
             vol.Optional(CA_FILE): _FILE,
         }
         if entry:
             fields[vol.Optional(REMOVE_CA, default=False)] = selector.BooleanSelector()
+            fields[vol.Optional(REMOVE_CALL_TOKEN, default=False)] = (
+                selector.BooleanSelector()
+            )
         return self.async_show_form(
             step_id=step, data_schema=vol.Schema(fields), errors=errors
         )
@@ -140,6 +161,8 @@ class MiniPbxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 token = get_token(user_input[CONF_API_TOKEN])
+                if token == existing.get(CONF_CALL_TOKEN):
+                    raise MiniPbxError("same_call_token")
                 await self._async_validate(
                     existing[CONF_URL], token, existing.get(CONF_CA)
                 )

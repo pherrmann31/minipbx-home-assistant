@@ -5,7 +5,6 @@ import socket
 import ssl
 
 import pytest
-from aiohttp import ClientSession
 
 from custom_components.minipbx.api import (
     MiniPbxClient,
@@ -17,24 +16,7 @@ from custom_components.minipbx.api import (
 )
 from custom_components.minipbx.const import STATUS_PATH
 
-from .conftest import OTHER_TOKEN, TOKEN, make_status
-
-
-@pytest.fixture
-async def session(socket_enabled):
-    """Create a real aiohttp client."""
-    async with ClientSession() as session:
-        yield session
-
-
-def client_for(session, pbx, *, token=None, url=None, ca=None):
-    """Build a client against the given fixture."""
-    return MiniPbxClient(
-        session,
-        url or pbx.url,
-        token or pbx.token,
-        create_tls_context(normalize_ca(pbx.ca_pem if ca is None else ca)),
-    )
+from .conftest import OTHER_TOKEN, TOKEN, client_for, make_status
 
 
 @pytest.mark.parametrize("encoding", ["ca_pem", "ca_der"])
